@@ -15,10 +15,34 @@ We mainly can distinguish two kinds of datasets, Tweets and other opinion resour
 ### Tweet datasets
 These datasets must have the following JSON structure. The **text**, **id** and **@timestamp** fields are mandatory, **user_location** is optional parameter:<br>
 >     [
+>        {"user_location":"Spain",
+>         "text":"Hello! This is the tweet that will be analyzed!",
+>         "id":1234567890,
+>         "@timestamp":"2016-04-05T16:02:58.000Z"
+>        }
+>     ]
+
+Once we have our dataset well structured, the next step is to analyse every single tweet and store the result in ElasticSearch. For that, you have to execute a Luigi pipeline which simplifies this workflow. Remind that ElasticSearch server must me up 
+
+1. Create a workspace directory and save your _<your_file_name>.json_ inside. Copy the _pipeline_tweets.py_ from sefarad directory to your own workspace directory. 
+2. Choose an _index_ and _doc_type_ for your data, depending on the analysis type you will perform. For example, in this case the _index_ could be _tweets_ and the _doc_type_ _sentiments_
+3. Type the following commands in your terminal
+>     cd /my_workspace_dir
+>     python pipeline_tweets.py Elasticsearch --filename <your_file_name> --analysis <your_analysis_type> --index <your_elasticsearch_index> --doc-type <your_elasticsearch_doc_type> --local-scheduler
+
+4. After this, you could find the analyzed JSON obtained from Senpy inside your workspace directory and stored in ElasticSearch.
+
+The analyzed JSON structure for a sentiment analysis would be:
+>     [
 >        {"user_location":["Spain"],
 >         "text":["Hello! This is the tweet that will be analyzed!"],
 >         "id":1234567890,
 >         "@timestamp":["2016-04-05T16:02:58.000Z"]
+>         "analysis": "Response received from Senpy",
+>         "sentiment":"Sentiment result",
+>         "polarity":"Polarity result"
 >        }
 >     ]
 
+You can check the ElasticSearch entry (example tweet id 1234567890) through this url:
+`http://localhost:9200/<your_elasticsearch_index>/<your_elasticsearch_doctype>/1234567890/_search?pretty`
