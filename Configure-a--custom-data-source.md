@@ -34,10 +34,10 @@ Once we have our dataset well structured, the next step is to analyse every sing
 
 The analyzed JSON structure for a sentiment analysis would be:
 >     [
->        {"user_location":["Spain"],
->         "text":["Hello! This is the tweet that will be analyzed!"],
+>        {"user_location":"Spain",
+>         "text":"Hello! This is the tweet that will be analyzed!",
 >         "id":1234567890,
->         "@timestamp":["2016-04-05T16:02:58.000Z"]
+>         "@timestamp":"2016-04-05T16:02:58.000Z",
 >         "analysis": "Response received from Senpy",
 >         "sentiment":"Sentiment result",
 >         "polarity":"Polarity result"
