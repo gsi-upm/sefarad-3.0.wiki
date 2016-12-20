@@ -10,10 +10,10 @@ So if we exemplify all these concepts, imagine that your have a football tweet a
 ## Analyse and import your dataset to ElasticSearch
 In this section we will explain how should be your dataset structure, how Luigi pipelines works and the workflow implemented depending on your data, how Senpy handle our data and returns the sentiment/emotion analysis, and finally how this data is saved in Elasticsearch and how to visualize it.
 
-We mainly can distinguish two kinds of datasets, Tweets and other opinion resources like reviews, comments, news articles ...
+It is important to define correctly the `text` parameter, which would be the string that analyzed by Senpy.
 
 ### Tweet datasets
-These datasets must have the following JSON structure. The **text**, **id** and **@timestamp** fields are mandatory, **user_location** is optional parameter:<br>
+These datasets must have the following JSON structure. The **text**, **id** and **@timestamp** fields are mandatory,and the others are optional parameters:<br>
 >     [
 >        {"user_location":"Spain",
 >         "text":"Hello! This is the tweet that will be analyzed!",
@@ -22,13 +22,16 @@ These datasets must have the following JSON structure. The **text**, **id** and 
 >        }
 >     ]
 
-Once we have our dataset well structured, the next step is to analyse every single tweet and store the result in ElasticSearch. For that, you have to execute a Luigi pipeline which simplifies this workflow. Remind that ElasticSearch server must me up 
+Once we have our dataset well structured, the next step is to analyze every single tweet and store the result obtained in ElasticSearch. For that, you have to execute a Luigi pipeline that simplifies this workflow. Remind that ElasticSearch server must me up 
 
-1. Create a workspace directory and save your _<your_file_name>.json_ inside. Copy the _pipeline_tweets.py_ from sefarad directory to your own workspace directory. 
+1. Create a workspace directory and save your _<your_file_name>.json_ inside. Copy the _pipeline.py_ from Sefarad directory to your own workspace directory. 
 2. Choose an _index_ and _doc_type_ for your data, depending on the analysis type you will perform. For example, in this case the _index_ could be _tweets_ and the _doc_type_ _sentiments_
 3. Type the following commands in your terminal
->     cd /my_workspace_dir
->     python pipeline_tweets.py Elasticsearch --filename <your_file_name> --analysis <your_analysis_type> --index <your_elasticsearch_index> --doc-type <your_elasticsearch_doc_type> --local-scheduler
+
+>      cd /my_workspace_dir
+>      python pipeline_tweets.py Elasticsearch --filename <your_file_name> --analysis <your_analysis_type> --index <your_elasticsearch_index> --doc-type <your_elasticsearch_doc_type> --local-scheduler
+
+*Note: filename should be written without extension. Ex: my_data.json -> filename = my_data
 
 4. After this, you could find the analyzed JSON obtained from Senpy inside your workspace directory and stored in ElasticSearch.
 
@@ -38,11 +41,11 @@ The analyzed JSON structure for a sentiment analysis would be:
 >         "text":"Hello! This is the tweet that will be analyzed!",
 >         "id":1234567890,
 >         "@timestamp":"2016-04-05T16:02:58.000Z",
->         "analysis": "Response received from Senpy",
->         "sentiment":"Sentiment result",
->         "polarity":"Polarity result"
+>         "sentimentAnalysis": "Full response received from Senpy",
+>         "sentiment":"Sentiment result extracted from Senpy response",
+>         "polarity":"Polarity result extracted from Senpy response"
 >        }
 >     ]
 
-You can check the ElasticSearch entry (example tweet id 1234567890) through this url:
+You can check the ElasticSearch entry (example with id 1234567890) through this url:
 `http://localhost:9200/<your_elasticsearch_index>/<your_elasticsearch_doctype>/1234567890/_search?pretty`
